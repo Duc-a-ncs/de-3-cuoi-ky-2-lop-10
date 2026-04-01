@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Ôn Số 3 - Toán Học</title>
+    <!-- Tailwind CSS cho giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax để hiển thị công thức Toán -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        .math-text { font-size: 1.1rem; }
+        .solution-box { display: none; }
+        .submitted .solution-box { display: block; }
+        input[type="radio"]:disabled, input[type="text"]:disabled { cursor: not-allowed; opacity: 0.7; }
+        .score-panel { display: none; }
+        .submitted .score-panel { display: flex; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header & Score Panel -->
+    <div class="sticky top-0 z-50 bg-white shadow-md w-full">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-700">ĐỀ ÔN SỐ 3</h1>
+            <div id="scorePanel" class="score-panel items-center gap-4">
+                <div class="text-lg font-semibold text-gray-700">Điểm của bạn: <span id="totalScore" class="text-2xl text-red-600 font-bold">0</span></div>
+                <button onclick="resetTest()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded shadow transition">Làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 py-8" id="testContainer">
+        <!-- Content will be injected here by Javascript -->
+    </div>
+
+    <!-- Nút Kết Thúc -->
+    <div class="max-w-4xl mx-auto px-4 mb-10 flex justify-center" id="submitBtnContainer">
+        <button onclick="submitTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-lg shadow-lg text-lg transition transform hover:scale-105">
+            KẾT THÚC VÀ CHẤM ĐIỂM
+        </button>
+    </div>
+
+    <script>
+        // DỮ LIỆU ĐỀ THI VÀ LỜI GIẢI
+        const testData = {
+            part1: [
+                {
+                    id: 1,
+                    text: "Có 5 quyển sách Tiếng Anh khác nhau, 6 quyển sách Toán khác nhau và 8 quyển sách Tiếng Việt khác nhau. Số cách chọn 1 quyển sách là:",
+                    options: ["A. 19.", "B. 240.", "C. 6.", "D. 8."],
+                    correct: 0, // Index 0 is A
+                    solution: "Áp dụng quy tắc cộng: Chọn 1 quyển sách trong tổng số sách có $5 + 6 + 8 = 19$ cách chọn. Vậy đáp án là A."
+                },
+                {
+                    id: 2,
+                    text: "Một tổ gồm 12 học sinh trong đó có duy nhất một bạn tên An. Hỏi có bao nhiêu cách chọn 4 em đi trực trong đó phải có An?",
+                    options: ["A. 990.", "B. 495.", "C. 220.", "D. 165."],
+                    correct: 3, // D
+                    solution: "Vì bắt buộc phải có bạn An, nên ta chỉ cần chọn thêm 3 bạn nữa từ 11 bạn còn lại. Số cách chọn là $C_{11}^3 = 165$ cách. Vậy đáp án là D."
+                },
+                {
+                    id: 3,
+                    text: "Khai triển nhị thức $(a - 2b)^5$ thành tổng các đơn thức:",
+                    options: [
+                        "A. $a^5 - 5a^4b + 10a^3b^2 - 10a^2b^3 + 5ab^4 - b^5$.",
+                        "B. $a^5 + 10a^4b - 40a^3b^2 + 80a^2b^3 - 80ab^4 + 32b^5$.",
+                        "C. $a^5 - 10a^4b + 40a^3b^2 - 80a^2b^3 + 40ab^4 - b^5$.",
+                        "D. $a^5 - 10a^4b + 40a^3b^2 - 80a^2b^3 + 80ab^4 - 32b^5$."
+                    ],
+                    correct: 3, // D
+                    solution: "Khai triển: $(a - 2b)^5 = C_5^0 a^5 + C_5^1 a^4(-2b) + C_5^2 a^3(-2b)^2 + C_5^3 a^2(-2b)^3 + C_5^4 a(-2b)^4 + C_5^5 (-2b)^5$<br>$= a^5 - 10a^4b + 40a^3b^2 - 80a^2b^3 + 80ab^4 - 32b^5$. Đáp án D."
+                },
+                {
+                    id: 4,
+                    text: "Gieo một đồng tiền và một con xúc sắc. Số phần tử của không gian mẫu là:",
+                    options: ["A. 24.", "B. 12.", "C. 6.", "D. 8."],
+                    correct: 1, // B
+                    solution: "Đồng tiền có 2 kết quả (S, N). Xúc sắc có 6 kết quả (1..6). Số phần tử không gian mẫu $n(\\Omega) = 2 \\times 6 = 12$. Đáp án B."
+                },
+                {
+                    id: 5,
+                    text: "Một tổ có 7 nam và 3 nữ. Chọn ngẫu nhiên 2 người. Tính xác suất sao cho 2 người được chọn đều là nữ?",
+                    options: ["A. $\\frac{1}{15}$.", "B. $\\frac{2}{15}$.", "C. $\\frac{7}{15}$.", "D. $\\frac{8}{15}$."],
+                    correct: 0, // A
+                    solution: "Số phần tử không gian mẫu: $n(\\Omega) = C_{10}^2 = 45$.<br>Số cách chọn 2 nữ: $n(A) = C_3^2 = 3$.<br>Xác suất $P(A) = \\frac{3}{45} = \\frac{1}{15}$. Đáp án A."
+                },
+                {
+                    id: 6,
+                    text: "Cho đường thẳng $\\Delta$ có một vectơ chỉ phương là $\\vec{u} = (-3; 5)$. Vectơ nào dưới đây không phải là vectơ chỉ phương của $\\Delta$?",
+                    options: [
+                        "A. $\\vec{u_1} = (3; -5)$.",
+                        "B. $\\vec{u_2} = (-6; 10)$.",
+                        "C. $\\vec{u_3} = \\left(1; -\\frac{5}{3}\\right)$.",
+                        "D. $\\vec{u_4} = (5; 3)$."
+                    ],
+                    correct: 3, // D
+                    solution: "Vectơ chỉ phương của $\\Delta$ có dạng $k\\vec{u} = k(-3; 5)$.<br>A đúng (với $k=-1$). B đúng (với $k=2$). C đúng (với $k=-1/3$).<br>D sai vì không tồn tại $k$ để $(5; 3) = k(-3; 5)$. Đáp án D."
+                },
+                {
+                    id: 7,
+                    text: "Xác định vị trí tương đối của hai đường thẳng $\\Delta_1: \\begin{cases} x = 3 + \\sqrt{2}t \\\\ y = 1 - \\sqrt{3}t \\end{cases}$ và $\\Delta_2: \\begin{cases} x = 2 + \\sqrt{3}t' \\\\ y = 1 + \\sqrt{2}t' \\end{cases}$",
+                    options: ["A. Song song.", "B. Cắt nhau nhưng không vuông góc", "C. Trùng nhau.", "D. Vuông góc."],
+                    correct: 3, // D
+                    solution: "Vectơ chỉ phương: $\\vec{u_1} = (\\sqrt{2}; -\\sqrt{3})$ và $\\vec{u_2} = (\\sqrt{3}; \\sqrt{2})$.<br>Xét tích vô hướng: $\\vec{u_1} \\cdot \\vec{u_2} = \\sqrt{2}\\sqrt{3} + (-\\sqrt{3})\\sqrt{2} = \\sqrt{6} - \\sqrt{6} = 0$.<br>Do đó $\\Delta_1 \\perp \\Delta_2$. Đáp án D."
+                },
+                {
+                    id: 8,
+                    text: "Tìm côsin góc giữa hai đường thẳng $d_1: 2x+3y-10=0$ và $d_2: 2x-3y+4=0$.",
+                    options: ["A. $\\frac{5}{13}$.", "B. $\\frac{5}{\\sqrt{13}}$.", "C. $\\sqrt{13}$.", "D. $\\frac{6}{13}$."],
+                    correct: 0, // A
+                    solution: "Vectơ pháp tuyến: $\\vec{n_1} = (2; 3)$, $\\vec{n_2} = (2; -3)$.<br> $\\cos(d_1, d_2) = \\frac{|\\vec{n_1} \\cdot \\vec{n_2}|}{|\\vec{n_1}| |\\vec{n_2}|} = \\frac{|2(2) + 3(-3)|}{\\sqrt{2^2+3^2}\\sqrt{2^2+(-3)^2}} = \\frac{|4 - 9|}{\\sqrt{13}\\sqrt{13}} = \\frac{5}{13}$. Đáp án A."
+                },
+                {
+                    id: 9,
+                    text: "Khoảng cách từ điểm $M(5; -1)$ đến đường thẳng $\\Delta: 3x+2y+13=0$ là:",
+                    options: ["A. $\\frac{28}{\\sqrt{13}}$.", "B. 2.", "C. $2\\sqrt{13}$.", "D. $\\frac{13}{\\sqrt{2}}$."],
+                    correct: 2, // C
+                    solution: "$d(M, \\Delta) = \\frac{|3(5) + 2(-1) + 13|}{\\sqrt{3^2 + 2^2}} = \\frac{|15 - 2 + 13|}{\\sqrt{13}} = \\frac{26}{\\sqrt{13}} = 2\\sqrt{13}$. Đáp án C."
+                },
+                {
+                    id: 10,
+                    text: "Đường tròn $x^2 + y^2 - 10x - 11 = 0$ có bán kính bằng bao nhiêu?",
+                    options: ["A. 6.", "B. 2.", "C. 36.", "D. $\\sqrt{6}$."],
+                    correct: 0, // A
+                    solution: "Phương trình đường tròn: $x^2 + y^2 - 2ax - 2by + c = 0$. Ta có $a = 5, b = 0, c = -11$.<br>Bán kính $R = \\sqrt{a^2 + b^2 - c} = \\sqrt{25 + 0 - (-11)} = \\sqrt{36} = 6$. Đáp án A."
+                },
+                {
+                    id: 11,
+                    text: "Elip $(E): \\frac{x^2}{36} + \\frac{y^2}{25} = 1$ có hai đỉnh thuộc trục Oy là:",
+                    options: [
+                        "A. $B_1(-25; 0), B_2(25; 0)$.",
+                        "B. $B_1(0; -5), B_2(0; 5)$.",
+                        "C. $B_1(-5; 0), B_2(5; 0)$.",
+                        "D. $B_1(-5; 0), B_2(5; 0)$." // Giữ nguyên lỗi type của đề gốc nếu có
+                    ],
+                    correct: 1, // B
+                    solution: "Từ pt elip: $b^2 = 25 \\Rightarrow b = 5$. Hai đỉnh thuộc trục Oy (trục nhỏ) tọa độ là $(0; -b)$ và $(0; b)$, tức là $(0; -5)$ và $(0; 5)$. Đáp án B."
+                },
+                {
+                    id: 12,
+                    text: "Trong mặt phẳng $Oxy$, tìm tiêu cự của elip $(E): \\frac{x^2}{25} + \\frac{y^2}{16} = 1$.",
+                    options: ["A. 3.", "B. 6.", "C. 4.", "D. 5."],
+                    correct: 1, // B
+                    solution: "Ta có $a^2 = 25, b^2 = 16$.<br> $c^2 = a^2 - b^2 = 25 - 16 = 9 \\Rightarrow c = 3$.<br>Tiêu cự của elip là $2c = 2 \\times 3 = 6$. Đáp án B."
+                }
+            ],
+            part2: [
+                {
+                    id: 1,
+                    text: "Một câu lạc bộ cầu lông có 6 bạn nam và 4 bạn nữ. Huấn luyện viên muốn chọn 1 đội tuyển đi thi đấu gồm 4 bạn.",
+                    image: "1II.png",
+                    subs: [
+                        { label: "a", text: "Số cách chọn 4 bạn nam là 20 cách.", correct: false, solution: "Số cách chọn 4 bạn nam là $C_6^4 = 15$ cách. (Phát biểu sai)." },
+                        { label: "b", text: "Số cách chọn 4 bạn nữ là 6 cách.", correct: false, solution: "Số cách chọn 4 bạn nữ là $C_4^4 = 1$ cách. (Phát biểu sai)." },
+                        { label: "c", text: "Số cách chọn 4 bạn không phân biệt nam, nữ là 201 cách.", correct: false, solution: "Tổng số học sinh là 10. Số cách chọn 4 bạn bất kỳ là $C_{10}^4 = 210$ cách. (Phát biểu sai)." },
+                        { label: "d", text: "Số cách chọn 4 bạn, trong đó có 2 bạn nam và 2 bạn nữ là 90 cách.", correct: true, solution: "Số cách chọn 2 nam và 2 nữ là: $C_6^2 \\times C_4^2 = 15 \\times 6 = 90$ cách. (Phát biểu đúng)." }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "Trong một chiếc hộp đựng 6 viên bi đỏ, 8 viên bi xanh, 10 viên bi trắng. Lấy ngẫu nhiên 4 viên bi.",
+                    subs: [
+                        { label: "a", text: "$n(\\Omega) = C_{24}^4$.", correct: true, solution: "Tổng số bi: $6 + 8 + 10 = 24$. Lấy ngẫu nhiên 4 viên bi nên không gian mẫu $n(\\Omega) = C_{24}^4$. (Phát biểu đúng)." },
+                        { label: "b", text: "Xác suất để chọn được 4 bi đỏ bằng $\\frac{5}{3542}$.", correct: true, solution: "$P(4\\text{ đỏ}) = \\frac{C_6^4}{C_{24}^4} = \\frac{15}{10626} = \\frac{5}{3542}$. (Phát biểu đúng)." },
+                        { label: "c", text: "Xác suất để chọn được 2 bi xanh và 2 bi trắng bằng $\\frac{30}{254}$.", correct: false, solution: "$P(2X, 2T) = \\frac{C_8^2 \\times C_{10}^2}{C_{24}^4} = \\frac{28 \\times 45}{10626} = \\frac{1260}{10626} = \\frac{30}{253}$. Phát biểu ghi là $\\frac{30}{254}$ nên sai." },
+                        { label: "d", text: "Xác suất để chọn được ít nhất 1 bi trắng bằng $\\frac{125}{138}$.", correct: true, solution: "Biến cố đối: Không lấy được bi trắng nào (lấy từ 14 viên xanh và đỏ). $P(\\text{ít nhất 1 T}) = 1 - \\frac{C_{14}^4}{C_{24}^4} = 1 - \\frac{1001}{10626} = \\frac{9625}{10626} = \\frac{1375}{1518} = \\frac{125}{138}$. (Phát biểu đúng)." }
+                    ]
+                },
+                {
+                    id: 3,
+                    text: "Trong mặt phẳng tọa độ $Oxy$, cho đường thẳng $\\Delta: \\begin{cases} x = -2 - 2t \\\\ y = 3 - 5t \\end{cases}, \\forall t \\in \\mathbb{R}$. Xét tính đúng sai của các mệnh đề sau:",
+                    subs: [
+                        { label: "a", text: "Vectơ $\\vec{u} = (-2; 3)$ là một vectơ chỉ phương của đường thẳng $\\Delta$.", correct: false, solution: "Từ pt tham số, VTCP của $\\Delta$ là $\\vec{u_\\Delta} = (-2; -5)$. Vectơ $(-2; 3)$ không cùng phương. (Phát biểu sai)." },
+                        { label: "b", text: "Đường thẳng $\\Delta$ có hệ số góc bằng $\\frac{5}{2}$.", correct: true, solution: "Hệ số góc $k = \\frac{u_y}{u_x} = \\frac{-5}{-2} = \\frac{5}{2}$. (Phát biểu đúng)." },
+                        { label: "c", text: "Đường thẳng $\\Delta$ có phương trình tổng quát là: $5x - 2y - 16 = 0$.", correct: false, solution: "Điểm qua $\\Delta$ là $(-2; 3)$, VTPT $\\vec{n} = (5; -2)$. PT TQ: $5(x+2) - 2(y-3) = 0 \\Leftrightarrow 5x - 2y + 16 = 0$. Phát biểu ghi $-16=0$ nên sai." },
+                        { label: "d", text: "Đường thẳng $d$ đi qua điểm $M(1;1)$ và song song với đường thẳng $\\Delta$ có phương trình tổng quát là: $5x - 2y - 3 = 0$.", correct: true, solution: "Do $d \\parallel \\Delta$ nên VTPT của $d$ là $(5; -2)$. PT đi qua $M(1;1)$: $5(x-1) - 2(y-1) = 0 \\Leftrightarrow 5x - 2y - 3 = 0$. (Phát biểu đúng)." }
+                    ]
+                },
+                {
+                    id: 4,
+                    text: "Trong mặt phẳng tọa độ $Oxy$, cho đường tròn $(C)$ tâm $A(1;3)$ và tiếp xúc $\\Delta: 3x - 4y - 1 = 0$.",
+                    subs: [
+                        { label: "e", text: "Bán kính của đường tròn $(C)$ là $R = d[A,\\Delta] = 2$", correct: true, solution: "$R = d(A, \\Delta) = \\frac{|3(1) - 4(3) - 1|}{\\sqrt{3^2 + (-4)^2}} = \\frac{|3 - 12 - 1|}{5} = \\frac{10}{5} = 2$. (Phát biểu đúng)." },
+                        { label: "f", text: "Phương trình đường tròn $(C)$: $x^2 + y^2 - 2x - 6y + 6 = 0$", correct: true, solution: "PTĐT: $(x-1)^2 + (y-3)^2 = 2^2 \\Leftrightarrow x^2 - 2x + 1 + y^2 - 6y + 9 = 4 \\Leftrightarrow x^2 + y^2 - 2x - 6y + 6 = 0$. (Phát biểu đúng)." },
+                        { label: "g", text: "Điểm K (1; 2) nằm trên đường tròn.", correct: false, solution: "Thay toạ độ K vào pt đường tròn: $(1-1)^2 + (2-3)^2 = 0 + 1 = 1 \\neq 4$. Điểm K nằm trong đường tròn. (Phát biểu sai)." },
+                        { label: "h", text: "Điểm T (6;3) nằm ngoài đường tròn.", correct: true, solution: "Khoảng cách $AT = \\sqrt{(6-1)^2 + (3-3)^2} = \\sqrt{25} = 5 > R=2$. Vậy T nằm ngoài đường tròn. (Phát biểu đúng)." }
+                    ]
+                }
+            ],
+            part3: [
+                {
+                    id: 1,
+                    text: "Trong một chiếc hộp đựng 6 viên bi đỏ, 8 viên bi xanh, 10 viên bi trắng. Lấy ngẫu nhiên 4 viên bi. Tính số phần tử của biến cố $C$: \"4 viên bi lấy ra có đủ 3 màu\"?",
+                    validAnswers: ["5040"],
+                    solution: "Để có đủ 3 màu khi lấy 4 viên bi, ta chia 3 trường hợp:<br>TH1: 2 đỏ, 1 xanh, 1 trắng: $C_6^2 \\times C_8^1 \\times C_{10}^1 = 15 \\times 8 \\times 10 = 1200$ cách.<br>TH2: 1 đỏ, 2 xanh, 1 trắng: $C_6^1 \\times C_8^2 \\times C_{10}^1 = 6 \\times 28 \\times 10 = 1680$ cách.<br>TH3: 1 đỏ, 1 xanh, 2 trắng: $C_6^1 \\times C_8^1 \\times C_{10}^2 = 6 \\times 8 \\times 45 = 2160$ cách.<br>Tổng cộng: $1200 + 1680 + 2160 = 5040$. Đáp án: 5040."
+                },
+                {
+                    id: 2,
+                    text: "Cho $T = C_{2024}^1 + C_{2024}^3 + C_{2024}^5 + \\dots + C_{2024}^{2023}$. Tính biểu thức $T = 2^n$ thì $n$ bằng bao nhiêu?",
+                    validAnswers: ["2023"],
+                    solution: "Áp dụng tính chất tổng các tổ hợp chập lẻ: $C_N^1 + C_N^3 + C_N^5 + \\dots = 2^{N-1}$.<br>Thay $N = 2024$, ta có $T = 2^{2024-1} = 2^{2023}$.<br>Suy ra $n = 2023$."
+                },
+                {
+                    id: 3,
+                    text: "Một hộp có 10 phiếu, trong đó có 2 phiếu trúng thưởng. Có 10 người lần lượt lấy ngẫu nhiên mỗi người 1 phiếu. Tính xác suất người thứ ba lấy được phiếu trúng thưởng.",
+                    validAnswers: ["0.2", "1/5", "0,2"],
+                    solution: "Do tính chất ngẫu nhiên, xác suất bốc được phiếu trúng thưởng của bất kỳ người nào trong hàng (dù là người thứ nhất, thứ ba hay thứ mười) đều như nhau và bằng tỉ lệ phiếu trúng ban đầu.<br>Xác suất: $P = \\frac{2}{10} = \\frac{1}{5} = 0.2$."
+                },
+                {
+                    id: 4,
+                    text: "Từ 1 hộp đựng 10 cái thẻ được đánh số từ 1 đến 10, lấy ngẫu nhiên 3 thẻ. Tính xác suất để chọn được 3 thẻ có tổng 3 số ghi trên thẻ không vượt quá 8.",
+                    validAnswers: ["1/30"],
+                    solution: "Không gian mẫu: $n(\\Omega) = C_{10}^3 = 120$.<br>Các bộ 3 số có tổng $\\le 8$: (1,2,3) tổng 6; (1,2,4) tổng 7; (1,2,5) tổng 8; (1,3,4) tổng 8.<br>Có 4 bộ thỏa mãn. Xác suất $P = \\frac{4}{120} = \\frac{1}{30}$."
+                },
+                {
+                    id: 5,
+                    text: "Bác Nam với dự định cải tạo lại trang trại nhà mình theo dạng hình tròn và lắp đặt hệ thống tưới nước theo phương pháp vòi phun xoay vòng trung tâm với dự định 3 điểm xa nhất mà vòi phun có thể phun tới là $A(50; 50), B(50; -10), C(80; 20)$ (mô tả như hình vẽ). Em hãy giúp bác Nam tìm độ dài trục tưới hợp lí nhất.",
+                    image: "5III.png",
+                    validAnswers: ["60"],
+                    solution: "Ba điểm A, B, C nằm trên đường tròn giới hạn vòi phun.<br>Gọi phương trình đường tròn là $x^2 + y^2 - 2ax - 2by + c = 0$. Lần lượt thay tọa độ A, B, C vào ta giải được hệ phương trình: Tâm $I(50; 20)$.<br>Bán kính $R = IA = \\sqrt{(50-50)^2 + (50-20)^2} = 30$.<br>Độ dài trục tưới chính là đường kính của đường tròn: $d = 2R = 2 \\times 30 = 60$."
+                }
+            ]
+        };
+
+        // Biến lưu trữ trạng thái người dùng
+        let userAnswers = { part1: {}, part2: {}, part3: {} };
+        let isSubmitted = false;
+
+        // Xử lý LocalStorage
+        function saveState() {
+            if(!isSubmitted) {
+                localStorage.setItem('mathTestState_De3', JSON.stringify(userAnswers));
+            }
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('mathTestState_De3');
+            if (saved) {
+                userAnswers = JSON.parse(saved);
+            }
+        }
+
+        function clearState() {
+            localStorage.removeItem('mathTestState_De3');
+            userAnswers = { part1: {}, part2: {}, part3: {} };
+        }
+
+        // --- RENDER GIAO DIỆN ---
+        function renderTest() {
+            const container = document.getElementById('testContainer');
+            let html = '';
+
+            // --- PHẦN I ---
+            html += `<h2 class="text-xl font-bold mb-4 border-b-2 border-blue-500 pb-2">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. (0.25đ/câu)</h2>`;
+            testData.part1.forEach((q, index) => {
+                const ans = userAnswers.part1[q.id];
+                html += `
+                    <div class="mb-8 p-4 bg-white rounded-lg shadow question-block" id="p1-q${q.id}">
+                        <p class="font-semibold mb-3 math-text"><span class="text-blue-700">Câu ${index + 1}.</span> ${q.text}</p>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full">
+                            ${q.options.map((opt, optIdx) => `
+                                <label class="flex items-start space-x-3 p-3 rounded cursor-pointer hover:bg-gray-50 option-label overflow-x-auto ${ans === optIdx ? 'bg-blue-50 border border-blue-200' : ''}">
+                                    <input type="radio" name="p1_q${q.id}" value="${optIdx}" ${ans === optIdx ? 'checked' : ''} onchange="handleP1Change(${q.id}, ${optIdx})" class="form-radio h-5 w-5 text-blue-600 mt-1 flex-shrink-0">
+                                    <span class="math-text">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="solution-box mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-gray-800 rounded">
+                            <span class="font-bold">Lời giải:</span> <span class="math-text">${q.solution}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // --- PHẦN II ---
+            html += `<h2 class="text-xl font-bold mb-4 mt-8 border-b-2 border-blue-500 pb-2">PHẦN II. Câu trắc nghiệm đúng sai. (1đ/câu - Sai 1 ý: 0.5đ, Sai 2 ý: 0.25đ, Sai 3 ý: 0.1đ)</h2>`;
+            testData.part2.forEach((q, index) => {
+                if(!userAnswers.part2[q.id]) userAnswers.part2[q.id] = {};
+                
+                let imgHtml = q.image ? `<div class="my-4"><img src="${q.image}" alt="Hình minh họa" class="max-w-full h-auto rounded border" onerror="this.style.display='none'"></div>` : '';
+
+                html += `
+                    <div class="mb-8 p-4 bg-white rounded-lg shadow question-block" id="p2-q${q.id}">
+                        <p class="font-semibold mb-3 math-text"><span class="text-blue-700">Câu ${index + 1}.</span> ${q.text}</p>
+                        ${imgHtml}
+                        <div class="space-y-4 mt-4">
+                            ${q.subs.map((sub, subIdx) => {
+                                const ans = userAnswers.part2[q.id][subIdx];
+                                return `
+                                <div class="p-3 border rounded sub-question" id="p2-q${q.id}-s${subIdx}">
+                                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                                        <p class="math-text flex-1"><b>${sub.label})</b> ${sub.text}</p>
+                                        <div class="flex space-x-4 min-w-[120px] justify-end">
+                                            <label class="flex items-center space-x-1 cursor-pointer">
+                                                <input type="radio" name="p2_q${q.id}_s${subIdx}" value="true" ${ans === true ? 'checked' : ''} onchange="handleP2Change(${q.id}, ${subIdx}, true)" class="form-radio h-5 w-5 text-green-600">
+                                                <span class="font-semibold text-green-700">Đúng</span>
+                                            </label>
+                                            <label class="flex items-center space-x-1 cursor-pointer">
+                                                <input type="radio" name="p2_q${q.id}_s${subIdx}" value="false" ${ans === false ? 'checked' : ''} onchange="handleP2Change(${q.id}, ${subIdx}, false)" class="form-radio h-5 w-5 text-red-600">
+                                                <span class="font-semibold text-red-700">Sai</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="solution-box mt-3 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-gray-800 rounded">
+                                        <span class="font-bold">Giải thích:</span> <span class="math-text">${sub.solution}</span>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // --- PHẦN III ---
+            html += `<h2 class="text-xl font-bold mb-4 mt-8 border-b-2 border-blue-500 pb-2">PHẦN III. Câu trắc nghiệm trả lời ngắn. (0.5đ/câu)</h2>`;
+            testData.part3.forEach((q, index) => {
+                const ans = userAnswers.part3[q.id] || '';
+                let imgHtml = q.image ? `<div class="my-4 flex justify-center"><img src="${q.image}" alt="Hình bài toán" class="max-w-xs h-auto rounded border" onerror="this.style.display='none'"></div>` : '';
+
+                html += `
+                    <div class="mb-8 p-4 bg-white rounded-lg shadow question-block" id="p3-q${q.id}">
+                        <p class="font-semibold mb-3 math-text"><span class="text-blue-700">Câu ${index + 1}.</span> ${q.text}</p>
+                        ${imgHtml}
+                        <div class="mt-4 flex items-center space-x-3">
+                            <span class="font-bold">Đáp án của bạn:</span>
+                            <input type="text" id="p3_input_${q.id}" value="${ans}" onkeyup="handleP3Change(${q.id}, this.value)" class="border border-gray-300 rounded px-3 py-2 w-48 focus:outline-none focus:border-blue-500 font-semibold" placeholder="Nhập số/phân số...">
+                        </div>
+                        <div class="solution-box mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-gray-800 rounded">
+                            <span class="font-bold">Lời giải:</span> <span class="math-text">${q.solution}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Kích hoạt lại việc render công thức Toán của MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+
+            // Nếu đã submit, cập nhật UI luôn
+            if (isSubmitted) {
+                applySubmittedUI();
+            }
+        }
+
+        // --- HANDLERS ---
+        function handleP1Change(qId, val) {
+            userAnswers.part1[qId] = val;
+            saveState();
+            // Đổi màu nền lựa chọn tạm thời
+            const radios = document.getElementsByName(`p1_q${qId}`);
+            radios.forEach(r => {
+                r.closest('label').classList.remove('bg-blue-50', 'border', 'border-blue-200');
+                if(r.checked) r.closest('label').classList.add('bg-blue-50', 'border', 'border-blue-200');
+            });
+        }
+
+        function handleP2Change(qId, subIdx, val) {
+            userAnswers.part2[qId][subIdx] = val;
+            saveState();
+        }
+
+        function handleP3Change(qId, val) {
+            userAnswers.part3[qId] = val;
+            saveState();
+        }
+
+        // --- SUBMIT LOGIC ---
+        function submitTest() {
+            if(!confirm("Bạn có chắc chắn muốn kết thúc và chấm điểm không?")) return;
+            
+            isSubmitted = true;
+            document.body.classList.add('submitted');
+            document.getElementById('submitBtnContainer').style.display = 'none';
+
+            let totalScore = 0;
+
+            // Chấm Phần I (0.25đ / câu)
+            testData.part1.forEach(q => {
+                const block = document.getElementById(`p1-q${q.id}`);
+                const userAns = userAnswers.part1[q.id];
+                
+                // Disable inputs
+                const radios = document.getElementsByName(`p1_q${q.id}`);
+                radios.forEach(r => r.disabled = true);
+
+                if (userAns !== undefined) {
+                    if (userAns === q.correct) {
+                        totalScore += 0.25;
+                        block.classList.add('border-2', 'border-green-500');
+                    } else {
+                        block.classList.add('border-2', 'border-red-500');
+                        // Highlight correct answer
+                        radios[q.correct].closest('label').classList.add('bg-green-100', 'border', 'border-green-500');
+                    }
+                } else {
+                    block.classList.add('border-2', 'border-red-500'); // Unanswered
+                     radios[q.correct].closest('label').classList.add('bg-green-100', 'border', 'border-green-500');
+                }
+            });
+
+            // Chấm Phần II 
+            // Đúng 4 ý: 1đ, Sai 1 ý: 0.5đ, Sai 2 ý: 0.25đ, Sai 3 ý: 0.1đ
+            testData.part2.forEach(q => {
+                let wrongCount = 0;
+                let answeredCount = 0;
+
+                q.subs.forEach((sub, subIdx) => {
+                    const userAns = userAnswers.part2[q.id][subIdx];
+                    const subBlock = document.getElementById(`p2-q${q.id}-s${subIdx}`);
+                    
+                    // Disable
+                    document.getElementsByName(`p2_q${q.id}_s${subIdx}`).forEach(r => r.disabled = true);
+
+                    if (userAns !== undefined) {
+                        answeredCount++;
+                        if (userAns !== sub.correct) {
+                            wrongCount++;
+                            subBlock.classList.add('bg-red-50');
+                        } else {
+                            subBlock.classList.add('bg-green-50');
+                        }
+                    } else {
+                        wrongCount++; // Không trả lời coi như sai
+                    }
+                });
+
+                let qScore = 0;
+                if (wrongCount === 0) qScore = 1.0;
+                else if (wrongCount === 1) qScore = 0.5;
+                else if (wrongCount === 2) qScore = 0.25;
+                else if (wrongCount === 3) qScore = 0.1;
+                
+                totalScore += qScore;
+            });
+
+            // Chấm Phần III (0.5đ / câu)
+            testData.part3.forEach(q => {
+                const block = document.getElementById(`p3-q${q.id}`);
+                const inputEl = document.getElementById(`p3_input_${q.id}`);
+                inputEl.disabled = true;
+
+                const userAns = (userAnswers.part3[q.id] || '').toString().replace(/\s/g, '').toLowerCase();
+                // Check if match any valid answers
+                let isCorrect = false;
+                for(let valid of q.validAnswers) {
+                    if(userAns === valid.replace(/\s/g, '').toLowerCase()) {
+                        isCorrect = true; break;
+                    }
+                }
+
+                if (isCorrect) {
+                    totalScore += 0.5;
+                    block.classList.add('border-2', 'border-green-500');
+                    inputEl.classList.add('bg-green-100', 'text-green-800');
+                } else {
+                    block.classList.add('border-2', 'border-red-500');
+                    inputEl.classList.add('bg-red-100', 'text-red-800');
+                }
+            });
+
+            // Hiển thị điểm
+            document.getElementById('totalScore').innerText = totalScore.toFixed(2);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Xóa state để lần sau load lại là bài mới (hoặc bạn có thể giữ nguyên tùy ý)
+            // clearState(); 
+        }
+
+        function applySubmittedUI() {
+            // Function to run if page is loaded and state was already submitted
+            // (Hiện tại thiết kế là khi ấn Kết thúc mới show điểm, tải lại trang sẽ làm lại nếu clear state)
+        }
+
+        function resetTest() {
+            if(confirm("Bạn muốn làm lại từ đầu? Mọi đáp án hiện tại sẽ bị xóa.")) {
+                clearState();
+                isSubmitted = false;
+                document.body.classList.remove('submitted');
+                document.getElementById('submitBtnContainer').style.display = 'flex';
+                renderTest();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // --- KHỞI TẠO ---
+        window.onload = () => {
+            loadState();
+            renderTest();
+        };
+
+    </script>
+</body>
+</html>
